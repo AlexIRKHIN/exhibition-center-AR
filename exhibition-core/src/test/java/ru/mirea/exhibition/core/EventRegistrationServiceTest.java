@@ -1,6 +1,7 @@
 package ru.mirea.exhibition.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static ru.mirea.exhibition.core.TestData.event;
 
 import java.util.ArrayList;
@@ -29,6 +30,13 @@ class EventRegistrationServiceTest {
             lines.add(e.eventId() + " " + e.reason());
         }
         return lines;
+    }
+
+    @Test
+    @DisplayName("Службе регистрации требуется хотя бы одно правило")
+    void rejectsEmptyRuleList() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new EventRegistrationService(List.of(), store));
     }
 
     @Test

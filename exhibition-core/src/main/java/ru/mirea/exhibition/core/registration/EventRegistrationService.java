@@ -21,13 +21,13 @@ public final class EventRegistrationService {
     public EventRegistrationService(List<EventRule> rules,
                                     EventStore store) {
         this.rules = List.copyOf(rules);
+        if (this.rules.isEmpty()) {
+            throw new IllegalArgumentException("Пустой список правил");
+        }
         this.store = store;
     }
 
-    /**
-     * Стандартный набор правил в порядке таблицы проверок: правила
-     * 2–8 из главы 2 и правило открытия выставки из подраздела 3.4.
-     */
+    /** Стандартная последовательность проверок из таблицы 3.3. */
     public static EventRegistrationService standard(
             ExhibitionCatalog catalog, EventStore store, Clock clock) {
         List<EventRule> rules = List.of(
