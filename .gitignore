@@ -3,6 +3,8 @@ target/
 build/
 out/
 *.class
+local-media/
+node_modules/
 
 # Настройки IntelliJ IDEA
 .idea/

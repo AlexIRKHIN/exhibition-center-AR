@@ -14,5 +14,6 @@
     <modules>
         <module>algorithms</module>
         <module>exhibition-core</module>
+        <module>server</module>
     </modules>
 </project>
