@@ -1,6 +1,6 @@
 {
   "name": "exhibition-browser-check",
   "private": true,
-  "scripts": {"test": "node check.cjs"},
+  "scripts": {"test": "node check.cjs && node upload-model.cjs", "test:upload": "node upload-model.cjs"},
   "devDependencies": {"playwright": "1.62.1"}
 }
