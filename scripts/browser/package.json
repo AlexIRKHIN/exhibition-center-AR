@@ -1,0 +1,6 @@
+{
+  "name": "exhibition-browser-check",
+  "private": true,
+  "scripts": {"test": "node check.cjs"},
+  "devDependencies": {"playwright": "1.62.1"}
+}
