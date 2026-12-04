@@ -1,0 +1,8 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/museum.css"><title>Кабинет сотрудника · Выставочный центр</title></head>
+<body><header><a class="brand" href="/">Выставочный центр</a><div class="bar"><span id="user"></span>
+<form action="/logout" method="post"><input type="hidden" name="_csrf"><button class="secondary">Выйти</button></form></div></header>
+<main><h1>Кабинет сотрудника</h1><nav aria-label="Разделы кабинета" class="actions">
+<button class="navtab secondary" data-tab="catalog">Каталог</button><button class="navtab secondary" data-tab="monitor">Стенды</button>
+<button class="navtab secondary" data-tab="statistics">Статистика</button></nav>
+<p class="notice" role="status" id="status"></p><section id="content"></section></main>
+<script type="module" src="/curator.js"></script></body></html>

@@ -1,0 +1,11 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/museum.css"><title>Геометрия минералов · Выставочный центр</title></head>
+<body><header><a class="brand" href="/">Выставочный центр</a><a href="/curator.html">Кабинет сотрудника</a></header>
+<main><section class="hero"><article><p>Интерактивная экспозиция</p><h1>Геометрия минералов</h1><p>Кварц и пирит из коллекции выставочного центра. Выберите стенд, чтобы рассмотреть образцы.</p></article><img src="/specimens/amethyst.jpg" alt="Модель группы кристаллов аметиста"></section>
+<section class="section"><h2>Стенды выставки</h2><div class="grid" id="stands"></div><p role="status" id="status"></p></section></main>
+<script type="module">
+import {api,el} from '/ui.js';
+try {for(const stand of await api('/api/stands')){
+ const link=el('a',{class:'button secondary',href:'/stand.html?id='+encodeURIComponent(stand.id)},'Открыть стенд');
+ document.querySelector('#stands').append(el('article',{class:'tile'},el('small',{},stand.id+' · '+stand.hall),el('h3',{},stand.name),link));
+}} catch(error){document.querySelector('#status').textContent=error.message}
+</script></body></html>

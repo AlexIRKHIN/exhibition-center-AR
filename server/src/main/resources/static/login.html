@@ -1,0 +1,11 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/museum.css"><title>Вход · Выставочный центр</title></head>
+<body><header><a class="brand" href="/">Выставочный центр</a></header><main><h1>Вход для сотрудников</h1>
+<form class="panel" style="max-width:470px" action="/login" method="post"><input type="hidden" name="_csrf">
+<label for="user">Логин</label><input id="user" name="username" autocomplete="username" required autofocus>
+<label for="pass">Пароль</label><input id="pass" type="password" name="password" autocomplete="current-password" required>
+<p class="notice error" role="status" id="status"></p><button disabled>Войти</button></form></main>
+<script type="module">import {api} from '/ui.js';
+const status=document.querySelector('#status');
+if(new URLSearchParams(location.search).has('error')) status.textContent='Проверьте логин и пароль.';
+try{document.querySelector('[name=_csrf]').value=(await api('/api/login-token')).token; document.querySelector('button').disabled=false}
+catch(e){status.textContent=e.message}</script></body></html>

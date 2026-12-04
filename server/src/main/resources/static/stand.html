@@ -1,0 +1,7 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/museum.css"><title>Стенд · Геометрия минералов</title>
+<script type="importmap">{"imports":{"three":"/webjars/three/0.162.0/build/three.module.js"}}</script></head>
+<body><header><a class="brand" href="/">Выставочный центр</a><span id="standId"></span></header>
+<main><div class="bar"><div><p class="muted" id="hall"></p><h1 id="title">Экспозиция</h1></div><button id="sync" class="secondary">Синхронизировать</button></div>
+<p role="status" id="status" class="notice"></p><p id="delivery" class="muted" role="status"></p><section class="grid" id="cards" aria-label="Экспонаты"></section></main>
+<dialog id="card"><div class="bar"><small id="version"></small><button class="secondary" id="close">Закрыть</button></div><h2 id="name"></h2><p id="description"></p><div id="media"></div><p id="mediaStatus" role="status"></p></dialog>
+<script type="module" src="/stand.js"></script></body></html>
