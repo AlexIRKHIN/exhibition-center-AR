@@ -117,6 +117,8 @@ def main():
     admin.request(path+'/withdraw',dict(version=second))
     removed=visitor.request(sync,manifest)
     check('Снятие публикации', exhibit in removed['plan']['toDelete'],True)
+    obsolete=visitor.request(sync,manifest | {exhibit:999})
+    check('DELETE с неизвестной версией из манифеста', exhibit in obsolete['plan']['toDelete'],True)
     admin.request(path+'/stands/ST-01',dict(placed=False,order=7))
     check('История публикаций сохранена',len([v for v in tech.request('/api/staff/catalog')['versions'] if v['exhibit_id']==exhibit]),2)
 

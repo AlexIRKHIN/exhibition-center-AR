@@ -12,9 +12,10 @@ $env:DB_PORT = '55433'
 docker compose -p exhibition-qa up -d --build
 ```
 
-После появления двух стендов по адресу `http://localhost:18080/api/stands` выполните проверки по порядку. Для первой нужен Python 3.9 или новее. Для второй нужны Node.js, npm и Chromium.
+После появления двух стендов по адресу `http://localhost:18080/api/stands` выполните проверки по порядку. SQL запускается в контейнере PostgreSQL. Для API нужен Python 3.9 или новее, для браузерных сценариев — Node.js, npm и Chromium.
 
 ```powershell
+Get-Content -Raw scripts/check-sync.sql | docker compose -p exhibition-qa exec -T db psql -U exhibition -d exhibition -v ON_ERROR_STOP=1
 python scripts/check-project.py http://127.0.0.1:18080
 cd scripts/browser
 npm install
@@ -27,6 +28,12 @@ docker compose -p exhibition-qa stop
 Для проверки в установленном Chrome задайте полный путь к браузеру в `CHROME_PATH` перед командой `npm test`. В этом случае загрузку Chromium можно пропустить. Успешные сценарии выводят строки `PASS`. При расхождении проверка завершается с ошибкой. Основной экземпляр на порту 8080 использует отдельные тома.
 
 ## Результаты
+
+### Связь состава сеанса с публикацией
+
+В миграции V3 для ADD, UPDATE и KEEP вычисляемый столбец `sync_item.installed_no` получает значение `version_no`. Внешний ключ связывает пару `(exhibit_id, installed_no)` с уникальной парой `publication(exhibit_id, number)`. Для DELETE в `version_no` остаётся номер из прежнего манифеста стенда. Устанавливать эту версию не требуется, поэтому `installed_no` равен NULL и составной ключ не проверяется. Ссылки на сеанс и экспонат сохраняются.
+
+В [проверке PostgreSQL](../scripts/check-sync.sql) у экспоната A есть только версия 1, у B — только версия 2. Для A все три действия прошли с номером 1. До исправления база разрешала ADD с номером 2. После миграции ADD, UPDATE и KEEP с этим номером отклонены с кодом 23503. DELETE сохранил номер 2, а смену действия с DELETE на KEEP база отклонила. Сценарий завершается откатом транзакции. При проверке через API после снятия публикации стенд передал номер 999 и получил команду удаления.
 
 ### Загрузка собственной модели через кабинет куратора
 

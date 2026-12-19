@@ -66,11 +66,15 @@ class StandApi {
         for (int id : order) {
             int version=target.versionOf(id).orElseThrow();
             String action= !manifest.containsKey(id) ? "ADD" : manifest.get(id)==version ? "KEEP" : "UPDATE";
-            db.update("insert into sync_item values(?,?,?,?)",session,id,version,action);
+            db.update("insert into sync_item(session_id,exhibit_id,version_no,action) values(?,?,?,?)",
+                    session,id,version,action);
             if (!action.equals("KEEP")) cards.add(card(id,version));
         }
         for (int id : plan.toDelete()) {
-            db.update("insert into sync_item select ?,id,?,'DELETE' from exhibit where id=?",session,manifest.get(id),id);
+            db.update("""
+                    insert into sync_item(session_id,exhibit_id,version_no,action)
+                    select ?,id,?,'DELETE' from exhibit where id=?
+                    """,session,manifest.get(id),id);
         }
         return new Session(session,plan,cards,order);
     }
