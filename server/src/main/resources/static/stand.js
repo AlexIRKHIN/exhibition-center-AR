@@ -104,6 +104,8 @@ function openCard(value) {
     $('name').textContent=card.title; $('description').textContent=card.description;
     $('version').textContent='Версия '+card.number; $('mediaStatus').textContent='';
     $('media').replaceChildren();
+    const multipleModels=card.media.filter(m=>m.kind==='MODEL').length>1;
+    let selection=0;
     for(const m of card.media){
         if(m.kind==='IMAGE') $('media').append(el('img',{src:m.url,alt:card.title}));
         if(m.kind==='VIDEO'){
@@ -114,15 +116,24 @@ function openCard(value) {
         if(m.kind==='MODEL'){
             const host=el('div',{hidden:''});
             const button=el('button',{class:'secondary',onclick:async()=>{
+                const request=++selection;
+                const current=()=>request===selection && $('card').open && host.isConnected;
+                const reset=()=>{host.hidden=true; button.disabled=false};
                 button.disabled=true; host.hidden=false; host.className='viewer';
                 try {
                     const {viewModel}=await import('./viewer.js');
                     const dispose=await viewModel(host,m.url);
-                    if(!$('card').open || !host.isConnected){dispose();return}
-                    releaseViewer?.(); releaseViewer=dispose; begin('MODEL_3D');
+                    const release=()=>{dispose();reset()};
+                    if(!current()){release();return}
+                    releaseViewer?.();
+                    releaseViewer=release;
+                    begin('MODEL_3D');
                     $('mediaStatus').textContent='Поворачивайте модель мышью или пальцем.';
-                } catch(error){host.hidden=true; button.disabled=false; $('mediaStatus').textContent='Не удалось показать 3D-модель: '+error.message}
-            }},'Рассмотреть 3D-модель');
+                } catch(error){
+                    reset();
+                    if(current()) $('mediaStatus').textContent='Не удалось показать 3D-модель: '+error.message;
+                }
+            }},multipleModels ? 'Рассмотреть 3D-модель: '+m.name : 'Рассмотреть 3D-модель');
             $('media').append(button,host);
         }
     }

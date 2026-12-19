@@ -1,4 +1,4 @@
-const shell='exhibition-shell-v1';
+const shell='exhibition-shell-v2';
 const media='exhibition-media-v1';
 const three='/webjars/three/0.162.0/';
 const paths=['/stand.html','/museum.css','/stand.js','/ui.js','/viewer.js',

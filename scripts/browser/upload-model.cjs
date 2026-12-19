@@ -48,9 +48,14 @@ async function run() {
         await admin.getByText('Версия опубликована.').waitFor();
         await capture(admin.locator('article.panel'), '01-publication');
 
-        const download = stand.waitForResponse(r => r.url() === new URL('/media/' + digest + '.glb', baseURL).href);
         await stand.getByRole('button', {name: 'Синхронизировать'}).click();
-        assert.deepEqual(await (await download).body(), bytes, 'Полученный GLB отличается от загруженного');
+        await tile.waitFor();
+        // Повторный запуск может использовать GLB, уже загруженный для другой карточки.
+        const cached = await stand.evaluate(async url => {
+            const file = await caches.match(url);
+            return Array.from(new Uint8Array(await file.arrayBuffer()));
+        }, '/media/' + digest + '.glb');
+        assert.deepEqual(Buffer.from(cached), bytes, 'Полученный GLB отличается от загруженного');
         await tile.getByRole('button', {name: 'Открыть карточку'}).click();
         await stand.getByRole('button', {name: 'Рассмотреть 3D-модель'}).click();
         await stand.getByText('Поворачивайте модель мышью или пальцем.').waitFor();
@@ -82,6 +87,34 @@ async function run() {
         assert.equal(Number(cells[5]), visit.seconds);
         await capture(admin.locator('#content'), '03-statistics');
         console.log('PASS', title, '· fluorite.glb ·', bytes.length, 'байт · поворот · ST-01 · версия 1 · MODEL_3D ·', visit.seconds, 'с');
+
+        await admin.getByRole('button', {name: 'Каталог'}).click();
+        const second = path.join(__dirname, '../../server/src/main/resources/static/specimens/pyrite.gltf');
+        await admin.getByLabel('Добавить медиафайлы').setInputFiles(second);
+        await admin.getByRole('button', {name: 'Сохранить черновик'}).click();
+        await admin.getByRole('button', {name: 'Опубликовать версию 2'}).click();
+        await admin.getByText('Версия опубликована.').waitFor();
+        await stand.getByRole('button', {name: 'Синхронизировать'}).click();
+        await tile.getByText('Версия 2').waitFor();
+        await tile.getByRole('button', {name: 'Открыть карточку'}).click();
+        const models = stand.getByRole('button', {name: /Рассмотреть 3D-модель/});
+        assert.equal(await models.count(), 2);
+        assert.match(await models.nth(0).innerText(), /fluorite\.glb/);
+        assert.match(await models.nth(1).innerText(), /pyrite\.gltf/);
+        async function selectModel(index) {
+            const button = models.nth(index);
+            await button.click();
+            await button.locator('xpath=following-sibling::*[1]//canvas').waitFor();
+            assert.equal(await canvas.count(), 1);
+            assert.ok(await button.isDisabled());
+            assert.ok(await models.nth(1 - index).isEnabled(), 'Нельзя вернуться к другой модели');
+            return createHash('sha256').update(await canvas.screenshot()).digest('hex');
+        }
+        const firstView = await selectModel(0);
+        assert.notEqual(await selectModel(1), firstView);
+        assert.equal(await selectModel(0), firstView);
+        await stand.getByRole('button', {name: 'Закрыть', exact: true}).click();
+        console.log('PASS', title, '· версия 2 · GLB → glTF → GLB без закрытия карточки');
     } finally {
         await browser.close();
     }
